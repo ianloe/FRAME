@@ -24,10 +24,20 @@ Establishes who is responsible for what across the AI deployment lifecycle. This
 Defines the decision rights of the AI system: what it can act on autonomously, what requires human confirmation, and what is outside its permitted scope entirely. Authority boundaries are the primary mechanism for managing risk in agentic deployments and must be explicit, documented, and enforced technically where possible.
 
 ### Metrics
-Specifies how the AI system's performance and contribution will be measured. FRAME distinguishes between activity metrics (what the system does) and outcome metrics (what changes as a result). Governance-grade measurement is anchored to domain outcomes, not system throughput. Metrics must be defined before deployment and reviewed at each appraisal cycle.
+Specifies how the AI system's performance and contribution will be measured. FRAME distinguishes between activity metrics (what the system does), outcome metrics (what changes as a result), governance metrics, and economic metrics. Governance-grade measurement is anchored to domain outcomes, not system throughput. Metrics must be defined before deployment and reviewed at each appraisal cycle.
 
 ### Evaluation
 Establishes the cadence, method, and accountability for ongoing review of the AI system's performance, its alignment with organisational objectives, and its governance compliance. Evaluation is not a one-time post-deployment check. It is a continuous governance function that includes adoption tracking, outcome assessment, and framework review.
+
+---
+
+## What's new in v1.1
+
+- **Risk-proportionate governance**: classifies deployments into Low, Material, and High Risk Tiers with a proportionality matrix and tier-calibrated review cadences.
+- **Agentic and multi-agent authority controls**: adopts a deny-by-default authority model, distinct non-human agent identities, operational limits, tested stop controls, delegation inheritance rules, material change control, and decision traces.
+- **Third-party and workforce accountability**: adds a Third-Party Component Register, named internal supplier accountability, and an Affected Workforce Statement where systems allocate or monitor work.
+- **Economic and oversight-quality metrics**: adds unit cost and human oversight cost tracking alongside Tier 2 approval-fatigue indicators.
+- **2026 regulatory alignment and machine-readable schema**: adds a Regulatory Crosswalk (MAS, IMDA v1.5, EU AI Act and Digital Omnibus on AI, NSW Digital Work Systems Act 2026, NIST AI RMF, ISO/IEC 42001) and a JSON Schema for governance packages.
 
 ---
 
@@ -40,7 +50,7 @@ FRAME is applicable across AI deployment types, including:
 - AI-assisted decision support in regulated functions
 - Cross-functional AI platforms serving multiple business units
 
-It is particularly well suited to enterprise environments where AI deployments span organisational boundaries, involve consequential decisions, or operate with significant autonomy.
+It is particularly well suited to enterprise environments where AI deployments span organisational boundaries, involve consequential decisions, or operate with significant autonomy. FRAME scales by risk tier, so lighter deployments carry lighter governance.
 
 ---
 
@@ -52,6 +62,9 @@ It is particularly well suited to enterprise environments where AI deployments s
 | [Practitioner Guide](docs/practitioner-guide.md) | Step-by-step guidance for applying FRAME in an enterprise deployment |
 | [Maturity Assessment](docs/maturity-assessment.md) | Self-assessment tool for evaluating governance maturity across each dimension |
 | [Implementation Checklist](docs/implementation-checklist.md) | Pre-deployment and ongoing governance checklist |
+| [Regulatory Crosswalk](docs/regulatory-crosswalk.md) | Mapping of FRAME requirements to MAS, IMDA, EU AI Act, NSW WHS, NIST, and ISO/IEC 42001 |
+| [Governance Package Schema](schema/frame-package.schema.json) | JSON Schema (draft 2020-12) and [worked YAML example](schema/example-frame-package.yaml) |
+| [Changelog](CHANGELOG.md) | Release history for FRAME |
 
 ---
 
@@ -65,9 +78,9 @@ The two frameworks are designed to be used together. FRAME sets the governance c
 
 ## Citing FRAME
 
-If you reference FRAME in published work, please cite as follows:
+If you reference FRAME in published work, please cite it as follows:
 
-> Loe, I. (2025). *FRAME: A governance framework for enterprise AI deployment*. Tactics Solutions. https://github.com/ianloe/FRAME
+> Loe, I. (2026). *FRAME: A governance framework for enterprise AI deployment* (Version 1.1). Tactics Solutions. https://github.com/ianloe/FRAME
 
 ---
 
@@ -81,7 +94,7 @@ You are free to use, adapt, and share this framework for non-commercial purposes
 
 ## About the Author
 
-**Ian Loe** is  is an AI governance practitioner and enterprise technology leader with deep experience in AI strategy, cybersecurity, and digital transformation across ASEAN. He is the founder of Tactics Solutions, an advisory and speaking practice focused on AI governance and digital transformation, and the author of *The Agency Mandate*, a forthcoming book on governance frameworks for autonomous AI deployment.
+**Ian Loe** is an AI governance practitioner, former CIO and CTO, and the founder of Tactics Solutions, an advisory and speaking practice focused on AI governance and digital transformation across ASEAN. He is the author of fifteen books, including *The Agency Mandate* and *Securing the Thinking Machine*.
 
 - Website: [Tactics Solutions](https://tacticssolutions.com)
 - Writing: [ianloe.medium.com](https://ianloe.medium.com)
