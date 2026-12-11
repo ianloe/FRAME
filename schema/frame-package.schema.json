@@ -1,0 +1,497 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ianloe/FRAME/blob/main/schema/frame-package.schema.json",
+  "title": "FRAME Governance Documentation Package",
+  "description": "JSON Schema for a FRAME v1.1 enterprise AI governance documentation package.",
+  "type": "object",
+  "required": [
+    "frameVersion",
+    "deployment",
+    "focus",
+    "roles",
+    "authority",
+    "metrics",
+    "evaluation"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "frameVersion": {
+      "type": "string",
+      "const": "1.1",
+      "description": "Version of the FRAME specification."
+    },
+    "deployment": {
+      "type": "object",
+      "required": ["name", "description", "lifecycleStage", "riskTier", "riskFactors"],
+      "properties": {
+        "inventoryId": {
+          "type": "string",
+          "x-frame-ref": "9.3",
+          "description": "Identifier in the organisation's AI Inventory."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lifecycleStage": {
+          "type": "string",
+          "enum": ["Ideation", "Pilot", "Production", "Retirement"],
+          "x-frame-ref": "3.1"
+        },
+        "riskTier": {
+          "type": "string",
+          "enum": ["Low", "Material", "High"],
+          "x-frame-ref": "4.2.6"
+        },
+        "riskFactors": {
+          "type": "object",
+          "x-frame-ref": "4.2.6",
+          "required": [
+            "degreeOfAutonomy",
+            "reversibilityOfActions",
+            "affectedPopulation",
+            "dataSensitivity",
+            "financialOrOperationalImpact",
+            "thirdPartyDependence",
+            "multiAgentComplexity"
+          ],
+          "properties": {
+            "degreeOfAutonomy": { "type": "string", "enum": ["Low", "Medium", "High"] },
+            "reversibilityOfActions": { "type": "string", "enum": ["Low", "Medium", "High"] },
+            "affectedPopulation": { "type": "string", "enum": ["Low", "Medium", "High"] },
+            "dataSensitivity": { "type": "string", "enum": ["Low", "Medium", "High"] },
+            "financialOrOperationalImpact": { "type": "string", "enum": ["Low", "Medium", "High"] },
+            "thirdPartyDependence": { "type": "string", "enum": ["Low", "Medium", "High"] },
+            "multiAgentComplexity": { "type": "string", "enum": ["Low", "Medium", "High"] },
+            "rationale": { "type": "string" },
+            "approvedBy": { "type": "string" }
+          }
+        },
+        "complianceStatus": {
+          "type": "string",
+          "enum": ["Compliant", "In Progress", "Exception", "Non-Compliant"],
+          "x-frame-ref": "9.3"
+        }
+      }
+    },
+    "focus": {
+      "type": "object",
+      "required": ["domainStatement", "problemDefinition", "outcomeStatement", "scopeBoundaries"],
+      "properties": {
+        "domainStatement": {
+          "type": "string",
+          "minLength": 1,
+          "x-frame-ref": "4.2.1"
+        },
+        "problemDefinition": {
+          "type": "string",
+          "minLength": 1,
+          "x-frame-ref": "4.2.2"
+        },
+        "outcomeStatement": {
+          "type": "string",
+          "minLength": 1,
+          "x-frame-ref": "4.2.3"
+        },
+        "scopeBoundaries": {
+          "type": "object",
+          "x-frame-ref": "4.2.4",
+          "required": ["inScope", "outOfScope"],
+          "properties": {
+            "inScope": {
+              "type": "object",
+              "properties": {
+                "populations": { "type": "array", "items": { "type": "string" } },
+                "data": { "type": "array", "items": { "type": "string" } },
+                "decisions": { "type": "array", "items": { "type": "string" } },
+                "channels": { "type": "array", "items": { "type": "string" } }
+              }
+            },
+            "outOfScope": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        },
+        "stakeholderAlignment": {
+          "type": "object",
+          "x-frame-ref": "4.2.5",
+          "properties": {
+            "businessOwnerApproved": { "type": "boolean" },
+            "technologyOwnerApproved": { "type": "boolean" },
+            "complianceRiskReviewed": { "type": "boolean" },
+            "approvalDate": { "type": "string" }
+          }
+        }
+      }
+    },
+    "roles": {
+      "type": "object",
+      "required": ["businessOwner", "technologyAccountableOwner", "governanceAccountableOwner"],
+      "properties": {
+        "businessOwner": { "$ref": "#/$defs/namedRole", "x-frame-ref": "5.2.1" },
+        "technologyAccountableOwner": { "$ref": "#/$defs/namedRole", "x-frame-ref": "5.2.2" },
+        "operationalOversightRole": { "$ref": "#/$defs/namedRole", "x-frame-ref": "5.2.3" },
+        "escalationPath": {
+          "type": "object",
+          "x-frame-ref": "5.2.4",
+          "properties": {
+            "triggers": { "type": "array", "items": { "type": "string" } },
+            "recipient": { "type": "string" },
+            "channel": { "type": "string" },
+            "responseTimeSla": { "type": "string" },
+            "recipientAuthority": { "type": "string" },
+            "testedDate": { "type": "string" }
+          }
+        },
+        "reviewAndApprovalAuthority": {
+          "type": "object",
+          "x-frame-ref": "5.2.5",
+          "properties": {
+            "reviewers": { "type": "array", "items": { "type": "string" } },
+            "conditions": { "type": "string" }
+          }
+        },
+        "governanceAccountableOwner": { "$ref": "#/$defs/namedRole", "x-frame-ref": "5.2.6" },
+        "supplierAccountability": {
+          "type": "array",
+          "x-frame-ref": "5.2.7",
+          "items": {
+            "type": "object",
+            "required": ["componentName", "internalOwner", "obligations", "exitPlan"],
+            "properties": {
+              "componentName": { "type": "string" },
+              "internalOwner": { "type": "string" },
+              "obligations": { "type": "array", "items": { "type": "string" } },
+              "exitPlan": { "type": "string" }
+            }
+          }
+        },
+        "stopAuthority": {
+          "type": "array",
+          "x-frame-ref": "5.2.8",
+          "items": {
+            "type": "object",
+            "required": ["name", "role", "coverageWindow"],
+            "properties": {
+              "name": { "type": "string" },
+              "role": { "type": "string" },
+              "coverageWindow": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "required": ["tier1", "tier2", "tier3", "agentIdentities"],
+      "properties": {
+        "denyByDefault": {
+          "type": "boolean",
+          "const": true,
+          "x-frame-ref": "6.3.1",
+          "description": "Unlisted actions must be denied by default and technically blocked."
+        },
+        "tier1": {
+          "type": "array",
+          "x-frame-ref": "6.3.1",
+          "items": { "$ref": "#/$defs/actionItem" }
+        },
+        "tier2": {
+          "type": "array",
+          "x-frame-ref": "6.3.1",
+          "items": { "$ref": "#/$defs/actionItem" }
+        },
+        "tier3": {
+          "type": "array",
+          "x-frame-ref": "6.3.1",
+          "items": { "$ref": "#/$defs/actionItem" }
+        },
+        "technicalEnforcement": {
+          "type": "object",
+          "x-frame-ref": "6.3.2",
+          "properties": {
+            "mechanism": { "type": "string" },
+            "adversarialTestDate": { "type": "string" }
+          }
+        },
+        "boundaryChangeControl": {
+          "type": "string",
+          "x-frame-ref": "6.3.3"
+        },
+        "boundaryViolationProtocol": {
+          "type": "string",
+          "x-frame-ref": "6.3.4"
+        },
+        "agentIdentities": {
+          "type": "array",
+          "x-frame-ref": "6.3.5",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["agentName", "identityId", "credentialScope", "revocable"],
+            "properties": {
+              "agentName": { "type": "string" },
+              "identityId": { "type": "string" },
+              "credentialScope": { "type": "string" },
+              "shortLivedCredentials": { "type": "boolean" },
+              "revocable": { "type": "boolean", "const": true }
+            }
+          }
+        },
+        "operationalLimits": {
+          "type": "object",
+          "x-frame-ref": "6.3.6",
+          "properties": {
+            "perRun": { "type": "object", "additionalProperties": { "type": ["number", "string"] } },
+            "perDay": { "type": "object", "additionalProperties": { "type": ["number", "string"] } },
+            "enforcedTechnically": { "type": "boolean" }
+          }
+        },
+        "stopControl": {
+          "type": "object",
+          "x-frame-ref": "6.3.7",
+          "required": ["mechanism", "revokesCredentials", "haltsQueuedActions"],
+          "properties": {
+            "mechanism": { "type": "string" },
+            "revokesCredentials": { "type": "boolean" },
+            "haltsQueuedActions": { "type": "boolean" },
+            "lastTestedDate": { "type": "string" },
+            "testOutcome": { "type": "string" }
+          }
+        },
+        "delegationRules": {
+          "type": "object",
+          "x-frame-ref": "6.3.8",
+          "properties": {
+            "cannotExceedParentAuthority": { "type": "boolean", "const": true },
+            "externalAuthorityUntrustedByDefault": { "type": "boolean", "const": true },
+            "delegationChainLogged": { "type": "boolean", "const": true },
+            "notes": { "type": "string" }
+          }
+        },
+        "materialChangeControl": {
+          "type": "object",
+          "x-frame-ref": "6.3.9",
+          "properties": {
+            "triggers": { "type": "array", "items": { "type": "string" } },
+            "signOffRole": { "type": "string" }
+          }
+        },
+        "decisionTrace": {
+          "type": "object",
+          "x-frame-ref": "6.3.10",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "retentionPeriod": { "type": "string" },
+            "capturedFields": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "required": ["outcome", "adoption"],
+      "properties": {
+        "activity": {
+          "type": "array",
+          "x-frame-ref": "7.2",
+          "items": { "$ref": "#/$defs/metricItem" }
+        },
+        "outcome": {
+          "type": "array",
+          "x-frame-ref": "7.3.1",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/metricItem" }
+        },
+        "governance": {
+          "type": "array",
+          "x-frame-ref": "7.3.5",
+          "items": { "$ref": "#/$defs/metricItem" }
+        },
+        "economic": {
+          "type": "array",
+          "x-frame-ref": "7.3.6",
+          "items": { "$ref": "#/$defs/metricItem" }
+        },
+        "oversightQuality": {
+          "type": "array",
+          "x-frame-ref": "7.3.7",
+          "items": { "$ref": "#/$defs/metricItem" }
+        },
+        "adoption": {
+          "type": "object",
+          "x-frame-ref": "7.3.4",
+          "required": ["definition", "targetRate"],
+          "properties": {
+            "definition": { "type": "string" },
+            "targetRate": { "type": "string" },
+            "currentRate": { "type": "string" }
+          }
+        }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "required": ["cadence", "actionRegister"],
+      "properties": {
+        "cadence": {
+          "type": "object",
+          "x-frame-ref": "8.3.1",
+          "properties": {
+            "operationalReview": { "type": "string" },
+            "cycleReview": { "type": "string" },
+            "strategicReview": { "type": "string" }
+          }
+        },
+        "reviews": {
+          "type": "array",
+          "x-frame-ref": "8.3.2",
+          "items": {
+            "type": "object",
+            "properties": {
+              "reviewType": { "type": "string" },
+              "scheduledDate": { "type": "string" },
+              "conductedDate": { "type": "string" },
+              "summary": { "type": "string" }
+            }
+          }
+        },
+        "actionRegister": {
+          "type": "array",
+          "x-frame-ref": "8.3.4",
+          "items": {
+            "type": "object",
+            "properties": {
+              "action": { "type": "string" },
+              "owner": { "type": "string" },
+              "dueDate": { "type": "string" },
+              "status": { "type": "string", "enum": ["Open", "In Progress", "Closed", "Overdue"] }
+            }
+          }
+        },
+        "decommissioningCriteria": {
+          "type": "array",
+          "x-frame-ref": "8.3.5",
+          "items": { "type": "string" }
+        },
+        "incidentProtocol": {
+          "type": "object",
+          "x-frame-ref": "8.3.6",
+          "properties": {
+            "severityLevels": { "type": "array", "items": { "type": "string" } },
+            "containmentProcedure": { "type": "string" },
+            "notificationObligations": { "type": "string" }
+          }
+        },
+        "independentReview": {
+          "type": "object",
+          "x-frame-ref": "8.3.7",
+          "properties": {
+            "required": { "type": "boolean" },
+            "reviewer": { "type": "string" },
+            "frequency": { "type": "string" },
+            "lastCompletedDate": { "type": "string" }
+          }
+        },
+        "retirementProcedure": {
+          "type": "object",
+          "x-frame-ref": "8.3.8",
+          "properties": {
+            "steps": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "thirdPartyComponents": {
+      "type": "array",
+      "x-frame-ref": "4.2.7",
+      "items": {
+        "type": "object",
+        "required": ["name", "category", "supplier", "purpose", "dataReceived", "changeNotification"],
+        "properties": {
+          "name": { "type": "string" },
+          "category": {
+            "type": "string",
+            "enum": [
+              "Foundation Model",
+              "Model Provider",
+              "Agent Platform",
+              "Tool / MCP Server",
+              "Third-Party Agent",
+              "Data Provider"
+            ]
+          },
+          "version": { "type": "string" },
+          "supplier": { "type": "string" },
+          "purpose": { "type": "string" },
+          "dataReceived": { "type": "string" },
+          "changeNotification": { "type": "string" }
+        }
+      }
+    },
+    "affectedWorkforce": {
+      "type": "object",
+      "x-frame-ref": "4.2.8",
+      "properties": {
+        "applicable": { "type": "boolean" },
+        "workerGroups": { "type": "array", "items": { "type": "string" } },
+        "risksIdentified": { "type": "array", "items": { "type": "string" } },
+        "consultationSummary": { "type": "string" }
+      }
+    },
+    "changeLog": {
+      "type": "array",
+      "x-frame-ref": "6.3.9",
+      "items": {
+        "type": "object",
+        "required": ["changeId", "date", "category", "description", "approvedBy"],
+        "properties": {
+          "changeId": { "type": "string" },
+          "date": { "type": "string" },
+          "category": { "type": "string" },
+          "description": { "type": "string" },
+          "retested": { "type": "boolean" },
+          "approvedBy": { "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "namedRole": {
+      "type": "object",
+      "required": ["name", "title"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "contact": { "type": "string" }
+      }
+    },
+    "actionItem": {
+      "type": "object",
+      "required": ["action", "description"],
+      "properties": {
+        "action": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "enforcement": { "type": "string" }
+      }
+    },
+    "metricItem": {
+      "type": "object",
+      "required": ["name", "definition", "source", "frequency", "baseline", "indicatorType"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "definition": { "type": "string", "minLength": 1 },
+        "source": { "type": "string", "minLength": 1 },
+        "frequency": { "type": "string", "minLength": 1 },
+        "baseline": { "type": ["string", "number"] },
+        "indicatorType": { "type": "string", "enum": ["leading", "lagging"] },
+        "target": { "type": ["string", "number"] }
+      }
+    }
+  }
+}

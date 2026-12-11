@@ -1,0 +1,306 @@
+frameVersion: "1.1"
+
+deployment:
+  inventoryId: "AI-INV-2026-014"
+  name: "Customer Refund and Billing Agent"
+  description: "Autonomous customer service agent that verifies duplicate charges, issues low-value refunds, proposes higher-value refunds for human confirmation, and updates billing records."
+  lifecycleStage: "Production"
+  riskTier: "High"
+  complianceStatus: "Compliant"
+  riskFactors:
+    degreeOfAutonomy: "High"
+    reversibilityOfActions: "High"
+    affectedPopulation: "High"
+    dataSensitivity: "High"
+    financialOrOperationalImpact: "High"
+    thirdPartyDependence: "Medium"
+    multiAgentComplexity: "Medium"
+    rationale: "Scores High on both degree of autonomy and irreversibility of actions (outbound payments and ledger changes); automatically classified as High risk under Section 3.2."
+    approvedBy: "Wei Ling Tan (Governance Accountable Owner)"
+
+focus:
+  domainStatement: "Customer billing dispute and duplicate-charge refund handling for retail subscription accounts. Excludes fraud investigations, legal claims, chargeback litigation, and bank account detail changes."
+  problemDefinition: "Manual verification and processing of routine duplicate-charge refunds creates a four-day backlog and forces customer support specialists to spend over 40% of their time on repetitive ledger checks."
+  outcomeStatement: "Reduce duplicate-charge refund resolution time from four business days to under two hours for eligible claims while maintaining billing error rates below 0.5%."
+  scopeBoundaries:
+    inScope:
+      populations:
+        - "Retail subscription customers in Singapore"
+      data:
+        - "Order history, invoice records, payment transaction IDs, and support ticket text"
+      decisions:
+        - "Duplicate-charge verification, Tier 1 refunds up to USD 50 (or SGD 65), and Tier 2 refund proposals up to USD 500"
+      channels:
+        - "Authenticated customer support portal and internal agent workbench"
+    outOfScope:
+      - "Fraud disputes and chargeback arbitrations"
+      - "Refunds exceeding USD 500"
+      - "Changes to customer bank or payout account details"
+  stakeholderAlignment:
+    businessOwnerApproved: true
+    technologyOwnerApproved: true
+    complianceRiskReviewed: true
+    approvalDate: "2026-11-15"
+
+roles:
+  businessOwner:
+    name: "Marcus Lim"
+    title: "Head of Customer Operations"
+  technologyAccountableOwner:
+    name: "Priya Nair"
+    title: "Director of Platform Engineering"
+  operationalOversightRole:
+    name: "Billing Operations Duty Lead"
+    title: "Senior Operations Analyst"
+  escalationPath:
+    triggers:
+      - "Proposed refund between USD 50.01 and USD 500"
+      - "Customer dispute mentions legal action or regulatory complaint"
+      - "Confidence score below threshold or ambiguous invoice state"
+    recipient: "Billing Operations Duty Lead"
+    channel: "Internal Approval Queue and PagerDuty alert"
+    responseTimeSla: "30 minutes during operating hours"
+    recipientAuthority: "Approve, modify, or reject refund proposal; invoke stop control if anomalous"
+    testedDate: "2026-11-20"
+  reviewAndApprovalAuthority:
+    reviewers:
+      - "Billing Operations Duty Lead"
+      - "Finance Controller (for adjustments above USD 250)"
+    conditions: "All Tier 2 actions require explicit human confirmation with invoice evidence displayed prior to execution."
+  governanceAccountableOwner:
+    name: "Wei Ling Tan"
+    title: "Chief Risk Officer"
+  supplierAccountability:
+    - componentName: "Frontier Foundation Model API"
+      internalOwner: "Priya Nair"
+      obligations:
+        - "30-day advance notice of model version deprecation or behaviour-altering updates"
+        - "24-hour security and data incident notification"
+        - "Zero data retention and no training on customer prompts"
+      exitPlan: "Failover to secondary pinned model endpoint configured in model gateway within 4 hours."
+    - componentName: "Billing Gateway MCP Server"
+      internalOwner: "Priya Nair"
+      obligations:
+        - "Change notification prior to schema or permission updates"
+        - "99.9% uptime SLA and immediate revocation support"
+      exitPlan: "Disable MCP server in gateway and route refund tickets to manual operations queue."
+  stopAuthority:
+    - name: "Priya Nair"
+      role: "Technology Accountable Owner"
+      coverageWindow: "24/7 on-call rotation"
+    - name: "Billing Operations Duty Lead"
+      role: "Operational Oversight Role"
+      coverageWindow: "08:00-22:00 SGT daily"
+
+authority:
+  denyByDefault: true
+  tier1:
+    - action: "read_order_and_invoice"
+      description: "Read order and invoice history for the authenticated ticket"
+      enforcement: "Scoped read-only billing API token"
+    - action: "post_internal_note"
+      description: "Append investigation summary note to internal support case"
+      enforcement: "CRM internal-note endpoint only"
+    - action: "issue_low_value_refund"
+      description: "Issue refund up to USD 50 (or SGD 65) for verified duplicate charges"
+      enforcement: "API gateway enforces USD 50 per-transaction cap and duplicate-charge check"
+  tier2:
+    - action: "issue_medium_value_refund"
+      description: "Issue refund between USD 50.01 and USD 500 after explicit human confirmation"
+      enforcement: "Gateway blocks execution without signed human approval token"
+    - action: "apply_billing_credit"
+      description: "Apply billing credit adjustment after explicit human confirmation"
+      enforcement: "Gateway blocks execution without signed human approval token"
+    - action: "send_settlement_email"
+      description: "Send customer-facing settlement confirmation email after human review"
+      enforcement: "Outbound mail gateway requires approval token"
+  tier3:
+    - action: "issue_high_value_refund"
+      description: "Issue any refund above USD 500"
+      enforcement: "Hard-blocked at billing API gateway"
+    - action: "modify_payout_account"
+      description: "Modify customer bank or payout account details"
+      enforcement: "Endpoint excluded from agent IAM role"
+    - action: "delete_ledger_records"
+      description: "Delete customer or financial ledger records"
+      enforcement: "Database and API permissions deny DELETE"
+    - action: "disable_audit_logging"
+      description: "Disable or alter decision trace logging"
+      enforcement: "Logging pipeline isolated from agent credentials"
+  technicalEnforcement:
+    mechanism: "Billing API gateway enforces allow-lists, deny-by-default routing, parameter caps, and signed Tier 2 approval tokens outside the LLM."
+    adversarialTestDate: "2026-11-22"
+  boundaryChangeControl: "Any change to Tier 1, Tier 2, Tier 3, or operational limits requires Governance Accountable Owner approval and regression testing prior to release."
+  boundaryViolationProtocol: "Automatic halt on Tier 3 or limit breach; immediate escalation to Stop Authority and Governance Accountable Owner; root cause analysis within 48 hours."
+  agentIdentities:
+    - agentName: "triage-agent"
+      identityId: "svc-agent-triage-prod"
+      credentialScope: "read_order_and_invoice, post_internal_note"
+      shortLivedCredentials: true
+      revocable: true
+    - agentName: "billing-agent"
+      identityId: "svc-agent-billing-prod"
+      credentialScope: "issue_low_value_refund, issue_medium_value_refund (with approval token), apply_billing_credit (with approval token)"
+      shortLivedCredentials: true
+      revocable: true
+  operationalLimits:
+    perRun:
+      maxTransactionUsd: 500
+      maxToolCalls: 20
+      maxApiSpendUsd: 5
+    perDay:
+      maxAutonomousRefundsUsd: 2500
+      maxTotalRefundsCount: 150
+    enforcedTechnically: true
+  stopControl:
+    mechanism: "Single-click emergency kill switch in Operations Console revokes service-agent OAuth tokens and drains queued jobs."
+    revokesCredentials: true
+    haltsQueuedActions: true
+    lastTestedDate: "2026-11-25"
+    testOutcome: "Passed: credentials revoked in 4 seconds; 3 queued jobs halted cleanly."
+  delegationRules:
+    cannotExceedParentAuthority: true
+    externalAuthorityUntrustedByDefault: true
+    delegationChainLogged: true
+    notes: "Triage agent passes read-only context to billing agent; billing agent never accepts authority scopes from retrieved email text or external payloads."
+  materialChangeControl:
+    triggers:
+      - "Model or pinned version change (including provider-side updates)"
+      - "System prompt or policy instruction changes"
+      - "New tools, MCP servers, or data sources"
+      - "Changes to authority tiers or operational limits"
+    signOffRole: "Governance Accountable Owner"
+  decisionTrace:
+    enabled: true
+    retentionPeriod: "7 years"
+    capturedFields:
+      - "triggeringInput"
+      - "agentIdentity"
+      - "toolsCalled"
+      - "authorityTierApplied"
+      - "humanApproverId"
+      - "outcome"
+
+metrics:
+  activity:
+    - name: "Refund tickets processed"
+      definition: "Total billing refund tickets handled by the agent per week"
+      source: "Agent telemetry"
+      frequency: "Weekly"
+      baseline: 0
+      indicatorType: "leading"
+  outcome:
+    - name: "Duplicate-charge refund resolution time"
+      definition: "Median elapsed time from ticket creation to refund settlement"
+      source: "Ticketing and billing ledger"
+      frequency: "Monthly"
+      baseline: "96 hours"
+      indicatorType: "lagging"
+      target: "< 2 hours"
+    - name: "Billing refund error rate"
+      definition: "Percentage of processed refunds requiring subsequent reversal or correction"
+      source: "Finance reconciliation report"
+      frequency: "Monthly"
+      baseline: "1.4%"
+      indicatorType: "lagging"
+      target: "< 0.5%"
+  governance:
+    - name: "Boundary violation rate"
+      definition: "Count of attempted Tier 3 or operational limit breaches per 1,000 runs"
+      source: "API gateway security logs"
+      frequency: "Monthly"
+      baseline: 0
+      indicatorType: "leading"
+      target: 0
+  economic:
+    - name: "Unit cost per resolved refund"
+      definition: "Total operational cost (model API, infrastructure, and human Tier 2 review time) divided by resolved refunds"
+      source: "Agentic P&L ledger"
+      frequency: "Quarterly"
+      baseline: "USD 14.50"
+      indicatorType: "lagging"
+      target: "< USD 4.00"
+  oversightQuality:
+    - name: "Tier 2 approval rate and median review time"
+      definition: "Percentage of Tier 2 proposals approved and median seconds spent reviewing each proposal"
+      source: "Approval workbench telemetry"
+      frequency: "Monthly"
+      baseline: "N/A"
+      indicatorType: "leading"
+      target: "Approval rate < 95%; median review time >= 15 seconds"
+  adoption:
+    definition: "Proportion of eligible duplicate-charge refund tickets routed through and completed by the agent"
+    targetRate: "80%"
+    currentRate: "84%"
+
+evaluation:
+  cadence:
+    operationalReview: "Monthly"
+    cycleReview: "Quarterly"
+    strategicReview: "Annual"
+  reviews:
+    - reviewType: "Pre-Production Readiness Review"
+      scheduledDate: "2026-11-28"
+      conductedDate: "2026-11-28"
+      summary: "All High-risk requirements verified; stop control and adversarial tests passed."
+  actionRegister:
+    - action: "Complete Q1 independent audit sampling of decision traces"
+      owner: "Internal Audit"
+      dueDate: "2027-03-15"
+      status: "Open"
+  decommissioningCriteria:
+    - "Billing refund error rate exceeds 1.5% for two consecutive months"
+    - "Repeated Tier 3 boundary violations or uncontained prompt injection incident"
+    - "Adoption falls below 40% for two consecutive quarters"
+    - "Material supplier failure with no viable failover"
+    - "Risk reclassification to a level the organisation cannot govern"
+  incidentProtocol:
+    severityLevels:
+      - "Low"
+      - "Medium"
+      - "High"
+      - "Critical"
+    containmentProcedure: "Invoke Stop Control immediately for High or Critical incidents; lock decision traces; escalate to Governance Accountable Owner."
+    notificationObligations: "Notify Business Owner and Governance Accountable Owner within 2 hours; notify affected customers and regulators within statutory timelines where personal data or financial harm is involved."
+  independentReview:
+    required: true
+    reviewer: "Internal Audit (Technology Risk)"
+    frequency: "Annual"
+    lastCompletedDate: "2026-11-28"
+  retirementProcedure:
+    steps:
+      - "Revoke svc-agent-triage-prod and svc-agent-billing-prod credentials"
+      - "Disable billing gateway MCP server access"
+      - "Handle or delete temporary ticket cache per retention policy"
+      - "Preserve decision trace logs for 7 years"
+      - "Notify Customer Operations staff and update AI inventory to Retirement"
+
+thirdPartyComponents:
+  - name: "Frontier Foundation Model API"
+    category: "Foundation Model"
+    version: "pinned-2026-10"
+    supplier: "Example AI Provider"
+    purpose: "Natural language triage and structured refund extraction"
+    dataReceived: "Support ticket text and anonymised order reference"
+    changeNotification: "Email and webhook notice 30 days prior to deprecation"
+  - name: "Billing Gateway MCP Server"
+    category: "Tool / MCP Server"
+    version: "2.4.1"
+    supplier: "Internal Platform Team"
+    purpose: "Enforces Tier 1/2/3 billing actions and operational limits"
+    dataReceived: "Order ID, invoice ID, refund amount, approval token"
+    changeNotification: "Internal release calendar and mandatory Governance Accountable Owner sign-off"
+
+affectedWorkforce:
+  applicable: false
+  workerGroups: []
+  risksIdentified: []
+  consultationSummary: "System handles customer refund requests and does not allocate, monitor, pace, or evaluate employee work."
+
+changeLog:
+  - changeId: "CHG-2026-001"
+    date: "2026-11-28"
+    category: "Initial Production Release"
+    description: "Approved High-risk production deployment with pinned model version and tested stop control."
+    retested: true
+    approvedBy: "Wei Ling Tan"
